@@ -1,0 +1,342 @@
+{
+  "name": "claude-limits-bar",
+  "displayName": "Claude Limits Bar",
+  "description": "Claude Code의 5-hour / Weekly 사용량 한도를 상태바 중앙에 표시합니다. (비공식)",
+  "version": "1.0.0",
+  "publisher": "jeonwooyoung",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.94.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "claudeLimits.refresh",
+        "title": "새로고침",
+        "category": "Claude Limits"
+      },
+      {
+        "command": "claudeLimits.nudgeLeft",
+        "title": "왼쪽으로 10px",
+        "category": "Claude Limits"
+      },
+      {
+        "command": "claudeLimits.nudgeRight",
+        "title": "오른쪽으로 10px",
+        "category": "Claude Limits"
+      }
+    ],
+    "colors": [
+      {
+        "id": "claudeLimits.warning",
+        "description": "한도에 가까울 때의 글자색",
+        "defaults": {
+          "dark": "#E5A54B",
+          "light": "#9A5B00",
+          "highContrast": "#E5A54B",
+          "highContrastLight": "#7A4700"
+        }
+      },
+      {
+        "id": "claudeLimits.full",
+        "description": "한도에 도달했을 때의 글자색",
+        "defaults": {
+          "dark": "#F48771",
+          "light": "#B01011",
+          "highContrast": "#F48771",
+          "highContrastLight": "#B01011"
+        }
+      }
+    ],
+    "icons": {
+      "claude-limits-bar-0": {
+        "description": "Usage bar 0%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e900"
+        }
+      },
+      "claude-limits-bar-5": {
+        "description": "Usage bar 5%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e901"
+        }
+      },
+      "claude-limits-bar-10": {
+        "description": "Usage bar 10%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e902"
+        }
+      },
+      "claude-limits-bar-15": {
+        "description": "Usage bar 15%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e903"
+        }
+      },
+      "claude-limits-bar-20": {
+        "description": "Usage bar 20%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e904"
+        }
+      },
+      "claude-limits-bar-25": {
+        "description": "Usage bar 25%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e905"
+        }
+      },
+      "claude-limits-bar-30": {
+        "description": "Usage bar 30%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e906"
+        }
+      },
+      "claude-limits-bar-35": {
+        "description": "Usage bar 35%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e907"
+        }
+      },
+      "claude-limits-bar-40": {
+        "description": "Usage bar 40%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e908"
+        }
+      },
+      "claude-limits-bar-45": {
+        "description": "Usage bar 45%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e909"
+        }
+      },
+      "claude-limits-bar-50": {
+        "description": "Usage bar 50%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e90a"
+        }
+      },
+      "claude-limits-bar-55": {
+        "description": "Usage bar 55%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e90b"
+        }
+      },
+      "claude-limits-bar-60": {
+        "description": "Usage bar 60%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e90c"
+        }
+      },
+      "claude-limits-bar-65": {
+        "description": "Usage bar 65%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e90d"
+        }
+      },
+      "claude-limits-bar-70": {
+        "description": "Usage bar 70%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e90e"
+        }
+      },
+      "claude-limits-bar-75": {
+        "description": "Usage bar 75%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e90f"
+        }
+      },
+      "claude-limits-bar-80": {
+        "description": "Usage bar 80%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e910"
+        }
+      },
+      "claude-limits-bar-85": {
+        "description": "Usage bar 85%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e911"
+        }
+      },
+      "claude-limits-bar-90": {
+        "description": "Usage bar 90%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e912"
+        }
+      },
+      "claude-limits-bar-95": {
+        "description": "Usage bar 95%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e913"
+        }
+      },
+      "claude-limits-bar-100": {
+        "description": "Usage bar 100%",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e914"
+        }
+      },
+      "claude-limits-gap-1": {
+        "description": "Blank 1px",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e930"
+        }
+      },
+      "claude-limits-gap-2": {
+        "description": "Blank 2px",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e931"
+        }
+      },
+      "claude-limits-gap-4": {
+        "description": "Blank 4px",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e932"
+        }
+      },
+      "claude-limits-gap-8": {
+        "description": "Blank 8px",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e933"
+        }
+      },
+      "claude-limits-gap-16": {
+        "description": "Blank 16px",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e934"
+        }
+      },
+      "claude-limits-gap-32": {
+        "description": "Blank 32px",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e935"
+        }
+      },
+      "claude-limits-gap-64": {
+        "description": "Blank 64px",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e936"
+        }
+      },
+      "claude-limits-gap-128": {
+        "description": "Blank 128px",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e937"
+        }
+      },
+      "claude-limits-gap-256": {
+        "description": "Blank 256px",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e938"
+        }
+      },
+      "claude-limits-gap-512": {
+        "description": "Blank 512px",
+        "default": {
+          "fontPath": "media/bars.woff",
+          "fontCharacter": "\\e939"
+        }
+      }
+    },
+    "configuration": {
+      "title": "Claude Limits Bar",
+      "properties": {
+        "claudeLimits.displayMode": {
+          "type": "string",
+          "default": "auto",
+          "description": "표시 정보량. auto는 창 폭에 따라 자동으로 줄어듭니다.",
+          "enum": [
+            "auto",
+            "full",
+            "noBar",
+            "short",
+            "compact",
+            "minimal"
+          ]
+        },
+        "claudeLimits.refreshMinutes": {
+          "type": "number",
+          "default": 2,
+          "description": "사용량 조회 간격(분). 창이 비활성 상태면 5배로 늘어납니다.",
+          "minimum": 1
+        },
+        "claudeLimits.warningPercent": {
+          "type": "number",
+          "default": 80,
+          "description": "이 비율부터 주황색으로 표시합니다.",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "claudeLimits.centerOffset": {
+          "type": "number",
+          "default": 0,
+          "description": "가운데 위치 보정(px). 음수는 왼쪽, 양수는 오른쪽."
+        },
+        "claudeLimits.claudePath": {
+          "type": "string",
+          "default": "",
+          "description": "claude 실행 파일 경로. 비우면 Claude Code 확장에 포함된 것을 씁니다.",
+          "scope": "machine"
+        },
+        "claudeLimits.debug": {
+          "type": "boolean",
+          "default": false,
+          "description": "배치 계산을 출력 패널에 기록합니다."
+        }
+      }
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jeonwooyoung/claude-code-limits-statusbar.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jeonwooyoung/claude-code-limits-statusbar/issues"
+  },
+  "homepage": "https://github.com/jeonwooyoung/claude-code-limits-statusbar#readme"
+}
