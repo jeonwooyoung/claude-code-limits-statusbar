@@ -1,0 +1,15 @@
+{
+  "Claude Limits: Spacer {0}": "Claude Limits: 여백 {0}",
+  "Could not find the Claude Code extension.": "Claude Code 확장을 찾지 못했습니다.",
+  "in {0} ({1})": "{0} 후 ({1})",
+  "Used": "사용량",
+  "Resets": "초기화",
+  "As of {0}": "{0} 기준",
+  "Refresh": "새로고침",
+  "Position": "위치",
+  "Not signed in with a Claude subscription.": "Claude 구독 계정으로 로그인되어 있지 않습니다.",
+  "The server returned no usage data.": "서버에서 사용량을 받지 못했습니다.",
+  "The response has no 5-hour or weekly values.": "응답에 5-hour / Weekly 값이 없습니다.",
+  "Claude Code timed out.": "Claude Code 응답 시간이 초과되었습니다.",
+  "Claude Code exited (code {0}). {1}": "Claude Code가 종료되었습니다 (code {0}). {1}"
+}

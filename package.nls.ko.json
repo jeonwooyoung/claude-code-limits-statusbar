@@ -1,0 +1,14 @@
+{
+  "description": "Claude Code의 5-hour / Weekly 사용량 한도를 상태바 중앙에 표시합니다. (비공식)",
+  "claudeLimits.refresh": "새로고침",
+  "claudeLimits.nudgeLeft": "왼쪽으로 10px",
+  "claudeLimits.nudgeRight": "오른쪽으로 10px",
+  "color.warning": "한도에 가까울 때의 글자색",
+  "color.full": "한도에 도달했을 때의 글자색",
+  "config.displayMode": "표시 정보량. auto는 창 폭에 따라 자동으로 줄어듭니다.",
+  "config.refreshMinutes": "사용량 조회 간격(분). 창이 비활성 상태면 5배로 늘어납니다.",
+  "config.warningPercent": "이 비율부터 주황색으로 표시합니다.",
+  "config.centerOffset": "가운데 위치 보정(px). 음수는 왼쪽, 양수는 오른쪽.",
+  "config.claudePath": "claude 실행 파일 경로. 비우면 Claude Code 확장에 포함된 것을 씁니다.",
+  "config.debug": "배치 계산을 출력 패널에 기록합니다."
+}

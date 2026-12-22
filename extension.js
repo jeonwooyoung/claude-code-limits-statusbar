@@ -7,6 +7,9 @@ const { fetchUsage } = require('./lib/usage');
 const { layout, itemWidth, formatLeft } = require('./lib/layout');
 const winsize = require('./lib/winsize');
 
+const { t: tr } = vscode.l10n;
+const errorText = (e) => (e.l10n ? tr(...e.l10n) : e.message);
+
 const CLAUDE_EXT = 'anthropic.claude-code';
 const FALLBACK_WIDTH = 1280;
 
@@ -19,14 +22,14 @@ function activate(context) {
   const cacheFile = path.join(store, 'usage.json');
   const lockFile = path.join(store, 'fetch.lock');
 
-  // 왼쪽 그룹의 맨 끝: [여백][여백][5시간][주간]
+  // End of the left group: [spacer][spacer][5-hour][weekly]
   const mk = (id, name, pr) => {
     const it = vscode.window.createStatusBarItem(id, vscode.StatusBarAlignment.Left, pr);
     it.name = name;
     context.subscriptions.push(it);
     return it;
   };
-  const pads = [mk('pad1', 'Claude Limits: 여백 1', -10000), mk('pad2', 'Claude Limits: 여백 2', -10001)];
+  const pads = [mk('pad1', tr('Claude Limits: Spacer {0}', 1), -10000), mk('pad2', tr('Claude Limits: Spacer {0}', 2), -10001)];
   for (const p of pads) p.accessibilityInformation = { label: ' ' };
   const items = [mk('five', 'Claude Limits: 5-hour', -10002), mk('week', 'Claude Limits: Weekly', -10003)];
   for (const it of items) it.command = 'claudeLimits.refresh';
@@ -34,7 +37,7 @@ function activate(context) {
   const win = winsize.create(log);
   let usage = null, error = null, fetching = false, retryAt = 0, git = null, lastWidth = 0, lastLog = '';
 
-  // ---------- 사용량 ----------
+  // ---------- Usage ----------
   function findClaude() {
     const custom = cfg().get('claudePath');
     if (custom) return custom;
@@ -42,18 +45,18 @@ function activate(context) {
     const roots = [];
     const ext = vscode.extensions.getExtension(CLAUDE_EXT);
     if (ext) roots.push(ext.extensionPath);
-    // 원격(WSL/SSH) 창에서는 로컬 확장이 안 보일 수 있어 설치 폴더도 찾아본다.
+    // The local extension may be hidden in remote (WSL/SSH) windows, so also scan the install folder.
     const dir = path.join(os.homedir(), '.vscode', 'extensions');
     try {
       const ver = (n) => (n.match(/(\d+)\.(\d+)\.(\d+)/) || [0, 0, 0, 0]).slice(1).reduce((a, b) => a * 1e5 + Number(b), 0);
       roots.push(...fs.readdirSync(dir).filter((n) => n.startsWith(`${CLAUDE_EXT}-`))
         .sort((a, b) => ver(b) - ver(a)).map((n) => path.join(dir, n)));
-    } catch { /* 폴더 없음 */ }
+    } catch { /* no such folder */ }
     for (const r of roots) {
       const p = path.join(r, 'resources', 'native-binary', exe);
       if (fs.existsSync(p)) return p;
     }
-    throw new Error('Claude Code 확장을 찾지 못했습니다.');
+    throw new Error(tr('Could not find the Claude Code extension.'));
   }
 
   function claudeEnv() {
@@ -65,18 +68,18 @@ function activate(context) {
     return env;
   }
 
-  // 창을 여러 개 띄워도 한 창만 조회하도록 파일로 결과를 공유한다.
+  // Share results through a file so that only one of several windows does the fetching.
   function readCache() {
     try {
       const u = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
       if (u.fetchedAt > (usage?.fetchedAt || 0)) { usage = u; error = null; }
-    } catch { /* 아직 없음 */ }
+    } catch { /* not there yet */ }
   }
   function lock() {
     try {
       if (Date.now() - fs.statSync(lockFile).mtimeMs < 40000) return false;
       fs.unlinkSync(lockFile);
-    } catch { /* 잠금 없음 */ }
+    } catch { /* no lock */ }
     try { fs.writeFileSync(lockFile, '', { flag: 'wx' }); return true; } catch { return false; }
   }
 
@@ -98,20 +101,20 @@ function activate(context) {
       fs.writeFileSync(cacheFile, JSON.stringify(usage));
       log(`5h ${usage.five?.pct ?? '-'}% / 7d ${usage.week?.pct ?? '-'}%`);
     } catch (e) {
-      error = e.message;
+      error = errorText(e);
       if (e.code === 'NO_PLAN') usage = null;
       retryAt = now + 120000;
-      log(`조회 실패: ${error}`);
+      log(`Fetch failed: ${error}`);
     } finally {
       fetching = false;
-      try { fs.unlinkSync(lockFile); } catch { /* 무시 */ }
+      try { fs.unlinkSync(lockFile); } catch { /* ignore */ }
       render();
     }
   }
 
-  // ---------- 옆 항목들의 폭 추정 ----------
+  // ---------- Estimate the width of neighboring items ----------
   function leftWidth() {
-    let w = 34 + (vscode.env.remoteName ? 60 : 0); // 원격 버튼
+    let w = 34 + (vscode.env.remoteName ? 60 : 0); // remote button
     const repos = git?.repositories || [];
     const file = vscode.window.activeTextEditor?.document.uri.fsPath || '';
     const repo = repos.find((r) => file.startsWith(r.rootUri.fsPath + path.sep)) || repos[0];
@@ -121,7 +124,7 @@ function activate(context) {
       const dirty = (s.workingTreeChanges.length || s.untrackedChanges?.length ? '*' : '') +
         (s.indexChanges.length ? '+' : '') + (s.mergeChanges.length ? '!' : '');
       const compact = (t) => itemWidth(t) - 8;
-      // 저장소 이름은 저장소가 둘 이상일 때만 상태바에 나온다.
+      // The repository name is only shown when there is more than one repository.
       if (repos.length > 1) w += compact(`$(repo) ${path.basename(repo.rootUri.fsPath)}`);
       w += compact(`$(git-branch) ${name}${dirty}`);
       if (h.upstream) w += compact(h.ahead || h.behind ? `$(sync) ${h.behind || 0}↓ ${h.ahead || 0}↑` : '$(sync)');
@@ -135,21 +138,21 @@ function activate(context) {
     return w + itemWidth(`$(error) ${e} $(warning) ${warn}${info ? ` $(info) ${info}` : ''}`);
   }
   function rightWidth() {
-    let w = 34 + itemWidth('$(bell) Claude Code'); // 알림 + Claude Code
+    let w = 34 + itemWidth('$(bell) Claude Code'); // notifications + Claude Code
     const ed = vscode.window.activeTextEditor;
     if (ed) {
-      // 커서가 움직일 때마다 흔들리지 않도록 줄/열은 넉넉한 고정폭으로 본다.
+      // Use a generous fixed width for line/column so the position does not jitter with the cursor.
       for (const t of ['Ln 8888, Col 88', 'Spaces: 4', 'UTF-8', 'CRLF', `$(json) ${ed.document.languageId}`]) w += itemWidth(t);
     }
     return w;
   }
 
-  // ---------- 표시 ----------
+  // ---------- Rendering ----------
   function measure() {
     let w = 0;
-    try { w = win ? win.width(vscode.window.state.focused, vscode.workspace.name) : 0; } catch (e) { log(`폭 측정 오류: ${e.message}`); }
+    try { w = win ? win.width(vscode.window.state.focused, vscode.workspace.name) : 0; } catch (e) { log(`Width measurement error: ${e.message}`); }
     const zoom = Math.pow(1.2, vscode.workspace.getConfiguration('window').get('zoomLevel') || 0);
-    if (w > 100) lastWidth = w / zoom; // 최소화 상태의 0은 무시
+    if (w > 100) lastWidth = w / zoom; // ignore the 0 of a minimized window
     return lastWidth || FALLBACK_WIDTH;
   }
   const put = (it, text) => {
@@ -167,14 +170,14 @@ function activate(context) {
     const md = new vscode.MarkdownString('', true);
     md.isTrusted = { enabledCommands: ['claudeLimits.refresh', 'claudeLimits.nudgeLeft', 'claudeLimits.nudgeRight'] };
     const row = (n, w) => w
-      ? `| ${n} | **${Math.floor(w.pct)}%** | ${w.resetsAt ? `${formatLeft(w.resetsAt, Date.now())} 후 (${new Date(w.resetsAt).toLocaleString([], { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })})` : '–'} |\n`
+      ? `| ${n} | **${Math.floor(w.pct)}%** | ${w.resetsAt ? tr('in {0} ({1})', formatLeft(w.resetsAt, Date.now()), new Date(w.resetsAt).toLocaleString(vscode.env.language, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })) : '–'} |\n`
       : `| ${n} | – | – |\n`;
     if (usage) {
-      md.appendMarkdown(`| Claude Code | 사용량 | 초기화 |\n|---|---|---|\n${row('5-hour limit', usage.five)}${row('Weekly limit', usage.week)}`);
-      md.appendMarkdown(`\n${new Date(usage.fetchedAt).toLocaleTimeString()} 기준\n\n`);
+      md.appendMarkdown(`| Claude Code | ${tr('Used')} | ${tr('Resets')} |\n|---|---|---|\n${row('5-hour limit', usage.five)}${row('Weekly limit', usage.week)}`);
+      md.appendMarkdown(`\n${tr('As of {0}', new Date(usage.fetchedAt).toLocaleTimeString(vscode.env.language))}\n\n`);
     }
     if (error) { md.appendMarkdown('$(warning) '); md.appendText(error); md.appendMarkdown('\n\n'); }
-    md.appendMarkdown('[새로고침](command:claudeLimits.refresh) · 위치 [←](command:claudeLimits.nudgeLeft) [→](command:claudeLimits.nudgeRight)');
+    md.appendMarkdown(`[${tr('Refresh')}](command:claudeLimits.refresh) · ${tr('Position')} [←](command:claudeLimits.nudgeLeft) [→](command:claudeLimits.nudgeRight)`);
     return md;
   }
 
@@ -186,7 +189,7 @@ function activate(context) {
     const r = layout(o);
     pads.forEach((p, i) => put(p, r.spacers[i]));
     items.forEach((it, i) => put(it, r.texts[i]));
-    const line = `폭 ${Math.round(o.width)} 왼쪽 ${Math.round(o.left)} 오른쪽 ${Math.round(o.right)} → ${r.tier}, x=${Math.round(r.x)}, 내용 ${Math.round(r.contentWidth)}`;
+    const line = `width ${Math.round(o.width)} left ${Math.round(o.left)} right ${Math.round(o.right)} -> ${r.tier}, x=${Math.round(r.x)}, content ${Math.round(r.contentWidth)}`;
     if (line !== lastLog) { lastLog = line; if (c.get('debug')) log(line); }
   }
   function render() {
@@ -204,7 +207,7 @@ function activate(context) {
     for (const it of items) it.tooltip = t;
   }
 
-  // ---------- 명령 / 이벤트 ----------
+  // ---------- Commands / events ----------
   const nudge = (d) => cfg().update('centerOffset', (cfg().get('centerOffset') || 0) + d, vscode.ConfigurationTarget.Global);
   context.subscriptions.push(out,
     vscode.commands.registerCommand('claudeLimits.refresh', () => { win?.reset(); return refresh(true); }),
@@ -226,7 +229,7 @@ function activate(context) {
     place();
   }).then(undefined, () => {});
 
-  // 창 크기 변경 이벤트가 API에 없으므로 폭만 가볍게 확인한다.
+  // The API has no window-resize event, so poll the width cheaply.
   let tick = 0;
   const sizeTimer = setInterval(() => {
     if (!usage || (!vscode.window.state.focused && ++tick % 5)) return;

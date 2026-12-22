@@ -1,0 +1,14 @@
+{
+  "description": "Shows Claude Code's 5-hour and weekly usage limits in the center of the status bar. Unofficial.",
+  "claudeLimits.refresh": "Refresh",
+  "claudeLimits.nudgeLeft": "Move Left 10px",
+  "claudeLimits.nudgeRight": "Move Right 10px",
+  "color.warning": "Text color when close to a limit.",
+  "color.full": "Text color when a limit is reached.",
+  "config.displayMode": "How much to show. auto shrinks the text as the window narrows.",
+  "config.refreshMinutes": "Refresh interval in minutes. 5 times longer while the window is inactive.",
+  "config.warningPercent": "Show the text in orange from this percentage.",
+  "config.centerOffset": "Position correction in px. Negative moves left, positive moves right.",
+  "config.claudePath": "Path to the claude executable. Leave empty to use the one bundled with the Claude Code extension.",
+  "config.debug": "Log layout calculations to the Output panel."
+}

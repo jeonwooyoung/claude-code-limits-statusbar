@@ -1,8 +1,8 @@
 {
   "name": "claude-limits-bar",
   "displayName": "Claude Limits Bar",
-  "description": "Claude Code의 5-hour / Weekly 사용량 한도를 상태바 중앙에 표시합니다. (비공식)",
-  "version": "1.0.0",
+  "description": "%description%",
+  "version": "1.0.1",
   "publisher": "jeonwooyoung",
   "license": "MIT",
   "engines": {
@@ -28,24 +28,24 @@
     "commands": [
       {
         "command": "claudeLimits.refresh",
-        "title": "새로고침",
+        "title": "%claudeLimits.refresh%",
         "category": "Claude Limits"
       },
       {
         "command": "claudeLimits.nudgeLeft",
-        "title": "왼쪽으로 10px",
+        "title": "%claudeLimits.nudgeLeft%",
         "category": "Claude Limits"
       },
       {
         "command": "claudeLimits.nudgeRight",
-        "title": "오른쪽으로 10px",
+        "title": "%claudeLimits.nudgeRight%",
         "category": "Claude Limits"
       }
     ],
     "colors": [
       {
         "id": "claudeLimits.warning",
-        "description": "한도에 가까울 때의 글자색",
+        "description": "%color.warning%",
         "defaults": {
           "dark": "#E5A54B",
           "light": "#9A5B00",
@@ -55,7 +55,7 @@
       },
       {
         "id": "claudeLimits.full",
-        "description": "한도에 도달했을 때의 글자색",
+        "description": "%color.full%",
         "defaults": {
           "dark": "#F48771",
           "light": "#B01011",
@@ -289,7 +289,7 @@
         "claudeLimits.displayMode": {
           "type": "string",
           "default": "auto",
-          "description": "표시 정보량. auto는 창 폭에 따라 자동으로 줄어듭니다.",
+          "description": "%config.displayMode%",
           "enum": [
             "auto",
             "full",
@@ -302,31 +302,31 @@
         "claudeLimits.refreshMinutes": {
           "type": "number",
           "default": 2,
-          "description": "사용량 조회 간격(분). 창이 비활성 상태면 5배로 늘어납니다.",
+          "description": "%config.refreshMinutes%",
           "minimum": 1
         },
         "claudeLimits.warningPercent": {
           "type": "number",
           "default": 80,
-          "description": "이 비율부터 주황색으로 표시합니다.",
+          "description": "%config.warningPercent%",
           "minimum": 1,
           "maximum": 100
         },
         "claudeLimits.centerOffset": {
           "type": "number",
           "default": 0,
-          "description": "가운데 위치 보정(px). 음수는 왼쪽, 양수는 오른쪽."
+          "description": "%config.centerOffset%"
         },
         "claudeLimits.claudePath": {
           "type": "string",
           "default": "",
-          "description": "claude 실행 파일 경로. 비우면 Claude Code 확장에 포함된 것을 씁니다.",
+          "description": "%config.claudePath%",
           "scope": "machine"
         },
         "claudeLimits.debug": {
           "type": "boolean",
           "default": false,
-          "description": "배치 계산을 출력 패널에 기록합니다."
+          "description": "%config.debug%"
         }
       }
     }
@@ -338,5 +338,6 @@
   "bugs": {
     "url": "https://github.com/jeonwooyoung/claude-code-limits-statusbar/issues"
   },
-  "homepage": "https://github.com/jeonwooyoung/claude-code-limits-statusbar#readme"
+  "homepage": "https://github.com/jeonwooyoung/claude-code-limits-statusbar#readme",
+  "l10n": "./l10n"
 }

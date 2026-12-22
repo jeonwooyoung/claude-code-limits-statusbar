@@ -25,7 +25,7 @@ Plain JavaScript, no compile step.
 
 ```
 npx @vscode/vsce package --no-dependencies
-code --install-extension claude-limits-bar-1.0.0.vsix
+code --install-extension claude-limits-bar-1.0.1.vsix
 ```
 
 ## Usage
@@ -71,7 +71,7 @@ MIT. Bundles [koffi](https://koffi.dev) (MIT) to measure the window width.
 
 ```
 npx @vscode/vsce package --no-dependencies
-code --install-extension claude-limits-bar-1.0.0.vsix
+code --install-extension claude-limits-bar-1.0.1.vsix
 ```
 
 ## 사용법
